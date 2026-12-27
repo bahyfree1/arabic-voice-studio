@@ -28,7 +28,7 @@ if errorlevel 1 (
 )
 
 echo Installing the TTS engines and the app...
-pip install habibi-tts gradio mishkal soundfile transformers torchaudio pydub pyworld
+pip install habibi-tts gradio mishkal soundfile transformers torchaudio pydub pyworld faster-whisper
 if errorlevel 1 ( echo Install failed - send a photo of this window & pause & exit /b 1 )
 
 echo.
@@ -36,5 +36,6 @@ echo ============================================================
 echo  Done. From now on just double-click run.bat
 echo  First generation downloads the models (about 2-3 GB for Habibi,
 echo  plus 1.4 GB the first time you use the ICE-012 child voices).
+echo  The first transcription downloads the Whisper model (about 1.5 GB for medium).
 echo ============================================================
 pause

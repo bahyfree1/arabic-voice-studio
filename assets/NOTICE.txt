@@ -1,0 +1,3 @@
+الخطوط المرفقة: IBM Plex Sans Arabic (IBM) — رخصة SIL Open Font License 1.1.
+الملف assets/fonts.css يحتوي الخط نفسه مضمّنًا (base64) عشان الأداة تبان بنفس الشكل
+على أي جهاز حتى من غير إنترنت.

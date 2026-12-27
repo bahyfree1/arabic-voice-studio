@@ -4,6 +4,10 @@
 Engines:
 - habibi : Habibi-TTS (F5-TTS based, zero-shot voice cloning). Best quality.
            Called through its CLI so we do not depend on internal APIs.
+           Two checkpoints: Unified (the CLI default, CC-BY-NC-SA, tests only)
+           and Specialized per dialect (MSA/EGY/... are Apache-2.0).
+           habibi_model_args() picks the right one; Egyptian means
+           --model Specialized --dialect EGY.
 - silma  : SILMA Arabic TTS v1 (F5-TTS based, voice cloning). Python API.
 - mock   : test engine (AVS_MOCK=1). Generates a tone, no models needed.
 
@@ -110,7 +114,27 @@ def synthesize_mock(ref_wav, ref_text, gen_text, out_wav, dialect=None, speed=1.
     return out_wav
 
 
-def synthesize_habibi(ref_wav, ref_text, gen_text, out_wav, dialect="MSA", speed=1.0):
+# Dialects that have their own Apache-2.0 checkpoint in Habibi-TTS.
+HABIBI_SPECIALIZED = {"MSA", "SAU", "UAE", "ALG", "IRQ", "EGY", "MAR"}
+
+
+def habibi_model_args(dialect):
+    """CLI arguments that select Habibi's checkpoint for a dialect.
+
+    Without --model the CLI loads Unified, which is CC-BY-NC-SA (tests only).
+    With --model Specialized it loads Specialized/<DIALECT>/, and those weights
+    (MSA, EGY, ALG, IRQ, MAR, SAU, UAE) are Apache-2.0. EGY is the Egyptian one.
+    A dialect without a specialised checkpoint falls back to Unified.
+    """
+    d = (dialect or "UNK").upper()
+    if d in HABIBI_SPECIALIZED:
+        return ["--model", "Specialized", "--dialect", d]
+    if d and d != "UNK":
+        return ["--dialect", d]
+    return []
+
+
+def synthesize_habibi(ref_wav, ref_text, gen_text, out_wav, dialect="EGY", speed=1.0):
     """Habibi-TTS via its CLI (installed by install.bat / pip install habibi-tts)."""
     chunk_dir = Path(out_wav).parent / (Path(out_wav).stem + "_chunks")
     chunk_dir.mkdir(exist_ok=True)
@@ -125,8 +149,9 @@ def synthesize_habibi(ref_wav, ref_text, gen_text, out_wav, dialect="MSA", speed
             "--output_dir", str(chunk_dir),
             "--output_file", chunk_out.name,
         ]
-        if dialect:
-            cmd += ["--dialect", dialect]
+        cmd += habibi_model_args(dialect)
+        if speed and float(speed) != 1.0:
+            cmd += ["--speed", str(float(speed))]
         subprocess.run(cmd, check=True)
         produced = chunk_out if chunk_out.exists() else _newest_wav(chunk_dir)
         chunk_files.append(produced)
@@ -223,7 +248,7 @@ def _newest_wav(folder: Path) -> Path:
 
 
 ENGINES = {
-    "habibi": ("Habibi-TTS (أفضل جودة، استنساخ من تسجيل)", synthesize_habibi),
+    "habibi": ("Habibi-TTS (أفضل جودة، استنساخ من تسجيل — مصري/فصحى)", synthesize_habibi),
     "silma": ("SILMA (خفيف وسريع، استنساخ من تسجيل)", synthesize_silma),
     "ice": ("ICE-012 (أصوات أطفال ومراهقين بدون تسجيل)", synthesize_ice),
 }

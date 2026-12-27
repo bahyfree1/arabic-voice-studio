@@ -1,6 +1,17 @@
 venv/
-outputs/
 __pycache__/
 *.pyc
+outputs/
+projects/
+library/
+*.jsonl
+voice_library.json
+history.json
+feedback_config.json
+.env
+
+# the three voices shipped with the app stay in git
 voices/*.wav
 !voices/female-ar.wav
+!voices/child-girl-10.wav
+!voices/child-boy-15.wav

@@ -1,66 +1,90 @@
-# استوديو الصوت العربي (Arabic Voice Studio)
+# Arabic Voice Studio
 
-أداة مجانية بالكامل تشتغل على جهازك: تكتب نص عربي، تراجع تشكيله، تختار صوت (راجل، ست، أو طفل — فيه صوتي طفل جاهزين مدمجين، وممكن تضيف من تسجيل عندك)، وتطلّع ملف صوت جاهز للدروس والفيديوهات.
+A free Arabic text-to-speech studio that runs on your own Windows machine. Paste Arabic text, review the automatic diacritics (تشكيل), pick a voice, and get a WAV for lessons or videos. It also transcribes audio and video locally, builds a long script from segments into one file, and generates a dialogue between voices.
 
-- المحرك الأساسي: [Habibi-TTS](https://github.com/SWivid/Habibi-TTS) (أعلى جودة عربية مفتوحة المصدر، استنساخ أصوات، رخصة تسمح بالاستخدام غير التجاري، وموديلات MSA/EGY تسمح بالتجاري كمان).
-- التشكيل الآلي: [مشكال](https://github.com/linuxscout/mishkal) مع خطوة مراجعة قبل التوليد، لأن التشكيل الآلي مش مضبوط ١٠٠٪ والدروس لازم تطلع صح.
-- كل حاجة محلية: من غير إنترنت بعد التثبيت، من غير رصيد ولا اشتراكات.
+- No account, no credits, no API keys: after install everything runs offline.
+- Egyptian Arabic and MSA, adult and child voices, voice cloning from a 15-30 second recording.
+- ElevenLabs-style web UI in Gradio, in Arabic, right to left.
 
-## التثبيت على ويندوز (مرة واحدة)
+[العربية](README.ar.md)
 
-1. ثبّت **Python 3.11 أو 3.12** من [python.org](https://www.python.org/downloads/) وعلّم على **Add python.exe to PATH** أثناء التثبيت.
-2. ثبّت **Git** من [git-scm.com](https://git-scm.com/download/win) (مطلوب لتحميل الموديل).
-3. افتح مجلد المشروع ودوس دبل كليك على **install.bat** واستنى (أول مرة بينزّل جيجات من الموديلات).
-4. من بعدها: دبل كليك على **run.bat** وهيفتح المتصفح على `http://127.0.0.1:7860`.
+![Generation tab](screenshots/01-generate.png)
 
-الأداة بتستخدم كارت الشاشة NVIDIA (زي GTX 1660 SUPER) تلقائيًا لو موجود، ومن غيره هتشتغل على المعالج بس أبطأ.
+## Install on Windows (once)
 
-## الاستخدام
+1. Install **Python 3.11 or 3.12** from [python.org](https://www.python.org/downloads/) and tick **Add python.exe to PATH**.
+2. Install **Git for Windows** from [git-scm.com](https://git-scm.com/download/win); the Habibi engine is fetched from git on first use.
+3. Open this folder and double-click **install.bat**. It creates a venv, installs CUDA PyTorch (falling back to CPU), then the engines and the app.
+4. From then on double-click **run.bat** and your browser opens on <http://127.0.0.1:7860>.
 
-1. الصق نص الدرس.
-2. دوس «١. شكّل النص».
-3. **راجع التشكيل بعينك** وصلّح أي حرف، لأن ده اللي بيحدد صحة النطق.
-4. اختار الصوت والمحرك ودوس «٣. ولّد الصوت». الملفات بتتحفظ في مجلد `outputs`.
+An NVIDIA card is used automatically if present (built and tested on a 6 GB GTX 1660 SUPER). Without one it runs on the CPU.
 
-## إضافة أصوات (منها أصوات الأطفال)
+## Models it downloads
 
-كل صوت عبارة عن ملفين في مجلد `voices` بنفس الاسم:
+Nothing model-sized is in this repo; the first run fetches it:
 
-- `child-8-girl.wav` تسجيل ١٠ لـ ١٥ ثانية لطفل بيقرا جملة فصحى واضحة في مكان هادي (موبايل قريب من بقه، من غير مزيكا ولا تلفزيون).
-- `child-8-girl.txt` نص الجملة اللي اتقالت بالظبط.
+| Model | Used for | Download |
+| --- | --- | --- |
+| Habibi-TTS per-dialect checkpoint (MSA or EGY) | the main TTS engine, voice cloning | about 2-3 GB the first time you generate in that dialect |
+| ICE-012 | the bundled child voices and age control | about 1.4 GB plus the audio tokenizer |
+| faster-whisper Whisper model | the transcription tab | small ~0.5 GB, medium ~1.5 GB, large-v3 ~3 GB |
+| SILMA (optional second engine) | alternative cloning engine | its own download |
 
-بعدين دوس «حدّث الأصوات» في الأداة. كل تسجيل جديد = صوت جديد في القايمة. التسجيلات دي بتفضل على جهازك ومتتبعتش لأي حد، وسجّل أطفال بموافقة أهلهم بس.
+**GPU vs CPU.** On the 6 GB GTX 1660 SUPER this was built on, a sentence takes a few seconds. On a CPU it works but takes much longer, and a full lesson script is generated sentence by sentence, so expect minutes rather than seconds. I have not measured a CPU baseline, so treat that as "works, slow" rather than a number.
 
-موجود صوت ست جاهز (`female-ar`) من حزمة SILMA (رخصة Apache 2.0) عشان تجرب بيه على طول.
+## Voices and dialects
 
-## محرك إضافي اختياري: SILMA
+- Choosing **Egyptian** loads Habibi's `Specialized/EGY` checkpoint, **MSA** loads `Specialized/MSA`. Both are Apache-2.0, so commercial use is allowed. The Unified checkpoint (CC-BY-NC-SA, non-commercial) is only used when you pick the "unspecified" dialect.
+- The dialect also comes from the reference recording: the model copies the rhythm and pronunciation of the reference. A reference recorded in MSA with the Egyptian checkpoint still sounds mostly MSA. For real Egyptian, record 15-30 seconds of natural Egyptian speech and add it in the voice library.
+- The two bundled child voices (a 10-year-old girl and a 15-year-old boy) are English recordings from SpeechOcean762. They are used for timbre only; the output language comes from the text and the model, so they do not make an Egyptian child.
 
-`pip install silma-tts` جوه الـ venv وهيظهر في قايمة المحركات. على ويندوز أسهل طريق ليه هو WSL (أوبونتو جوه ويندوز).
+![Voice library](screenshots/02-voice-library.png)
 
-## شخصيات جاهزة بأعمار مختلفة (من غير أي تسجيل)
+## What it does not do
 
-قايمة «الشخصية/العمر (تجريبي)» فيها بنت وولد ٦ و٧ و٨ سنين، ولد وبنت ١٥ سنة، وراجل كبير. دي بتحوّل الصوت المولّد (طبقة الصوت والرنين) لطبقة أصغر أو أكبر، وبتشتغل مع أي صوت من أصواتك. بصراحة: دي معالجة صوتية للصوت الأساسي، مش صوت طفل حقيقي، وجودتها أقل بوضوح — سيبها «أساسي (من غير تحويل)» واستخدم أصوات الأطفال الجاهزة أو استنساخ تسجيل حقيقي.
+Being blunt about the parts that disappoint people:
 
-## أصوات أطفال جاهزة (من غير أي تسجيل منك)
+- **A natural Arabic child voice from text alone.** No free model does this. The only route that works is cloning a real recording of a child (with the parents' consent), and even then the result is only as good as the recording.
+- **Age conversion is a filter, not a child.** The ICE-012 age control shifts the base voice; quality is well below cloning.
+- **Dialect switching without a reference.** The model follows the reference recording more than the checkpoint.
+- **Egyptian transcription is weak.** Published Whisper error rates for Egyptian Arabic are around 38%, and around 24% for dialect-tuned models. Review it by eye; don't publish it unreviewed.
+- **Dialogue is line by line**, so it sounds like a clean edit, not a conversation: no overlap, no interruptions.
+- **Automatic diacritics are a helper**, not final. The review box exists because the review is what decides correct pronunciation.
 
-الأداة جاية معاها صوتين أطفال جاهزين في مجلد voices: `child-girl-10` (بنت ١٠ سنين) و `child-boy-15` (ولد ١٥ سنة) — مقاطع حقيقية لأطفال من مجموعة بيانات مفتوحة الرخصة (SpeechOcean762، CC BY 4.0، التفاصيل في voices/ATTRIBUTION.md). اختار أي واحد منهم من قايمة الأصوات مع محرك SILMA أو Habibi، والناتج صوت طفل حقيقي الملامح بيقرا العربي. التسجيلات الأصلية إنجليزية لكن الاستنساخ بينقل ملامح الصوت بس، مش اللغة.
+![Audio studio](screenshots/03-audio-studio.png)
 
-## أصوات أطفال من غير أي تسجيل (ICE-012)
+## Licence of the models (matters if you publish the audio)
 
-محرك ICE-012 مدمج في الأداة: اختار «ICE-012» من قايمة المحركات، حدّد النوع (ولد/بنت) والعمر (طفل ٦-٩ / مراهق ١٣-١٥ / شاب / كبير)، ودوس «ولّد الصوت»، من غير أي مقطع صوتي مرجعي. أول استخدام بينزّل الموديل (١.٤ جيجا) تلقائيًا.
+- Habibi-TTS per-dialect checkpoints (MSA, EGY, ALG, IRQ, MAR, SAU, UAE): **Apache-2.0**, commercial use allowed.
+- Habibi Unified, and the unified SAU/UAE checkpoints: **CC-BY-NC-SA**, non-commercial.
+- SILMA: Apache-2.0.
+- ICE-012: **CC-BY-NC**, experiments only, not for published work.
+- Bundled child voice samples (SpeechOcean762): **CC BY 4.0**, credit required, see [voices/ATTRIBUTION.md](voices/ATTRIBUTION.md).
+- Bundled font: IBM Plex Sans Arabic, SIL Open Font License 1.1, see [assets/NOTICE.txt](assets/NOTICE.txt).
 
-مهم بصراحة: الموديل ده ([darkps/ice-012-audio](https://huggingface.co/darkps/ice-012-audio)، رخصة غير تجارية CC-BY-NC) جودته بالعربي لسه متأكدناش منها بشكل مستقل، وممكن صوت «طفل» يطلع أقرب لصوت صغير عام مش عمر محدد بالظبط. لو صوت طفل مقنع وثابت مهم للشغل، استنساخ تسجيل حقيقي (الطريقة اللي فوق) لسه الأفضل. جرّب الاتنين وقارن.
+The licence badge on each voice card is information, not a lock: "commercial OK" means you may use the output in work you sell.
 
-## تجربة ICE-012 بضغطة واحدة (test_ice012.bat)
+## Tester feedback box
 
-دوس دبل-كليك على `test_ice012.bat`: بينزّل الموديل أول مرة (حوالي ١.٤ جيجا + محوّل الصوت)، وبعدين بيولّد ٤ عينات من نص درس السماء في مجلد `outputs`: بنت طفلة، ولد طفل، بنت طفلة بأسلوب مرح، وولد مراهق (wav + mp3). ابعت ملفات الـ mp3 عشان نقيّم الجودة. الموديل بيشتغل على كارت الشاشة (٦ جيجا تكفي) أو على المعالج لو مفيش كارت.
+Testers can leave a note in the app. Notes are always written to `feedback.jsonl` on the machine. To also receive them remotely, set `AVS_FEEDBACK_TOPIC` to any [ntfy.sh](https://ntfy.sh) topic you choose (free, no account) or put it in `feedback_config.json`; see `feedback_config.example.json`. With no topic set, nothing leaves the machine.
 
-## السرعة والبذرة (seed)
+## Where things are stored
 
-سلايدر «السرعة» بيتحكم في سرعة الكلام لأي محرك. خانة «البذرة» لمحرك SILMA: سيبها -1 عشان نتيجة مختلفة كل مرة (مفيد لو عايز تعيد التوليد لحد ما يعجبك)، أو ثبّت رقم عشان نفس النتيجة بالظبط كل مرة.
+- `voice_library.json`: every saved voice and its settings
+- `library/`: voice recordings and previews (`library/_deleted` for removed ones)
+- `voices/`: the voices shipped with the app
+- `outputs/`: generated audio (`outputs/studio/` for the studio and dialogue), plus SRT/TXT from transcription
+- `projects/`: saved audio-studio projects
+- `history.json`: the last five generations
 
-## حدود معروفة
+## Running it online for a small team
 
-- أول تشغيل بينزّل الموديلات (حوالي ٢-٣ جيجا).
-- النصوص الطويلة بتتقسم جمل جملة وتتلزق تلقائيًا.
-- التشكيل الآلي مساعد مش نهائي: راجعه دايمًا.
+See [TAILSCALE-ONLINE.md](TAILSCALE-ONLINE.md): one machine with a GPU runs the app, the others open it through a private Tailscale link. Generation still happens on that machine, and nothing is exposed publicly.
+
+## Licence
+
+MIT for the code, see [LICENSE](LICENSE). Bundled third-party assets keep their own licences, listed above.
+
+## Credits
+
+[Habibi-TTS](https://github.com/SWivid/Habibi-TTS), [SILMA TTS](https://github.com/silma-ai/silma-tts), [mishkal](https://github.com/linuxscout/mishkal) for diacritics, [faster-whisper](https://github.com/SYSTRAN/faster-whisper) for transcription.
